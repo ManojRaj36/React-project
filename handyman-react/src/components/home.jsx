@@ -1,7 +1,14 @@
 
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 function Home() {
+  const { isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   // Mobile menu
   const [menuOpen, setMenuOpen] = useState(false);
@@ -39,10 +46,19 @@ function Home() {
         </div>
 
         <div className={`nav-links ${menuOpen ? "active" : ""}`} id="navLinks">
-          <a href="#">HOME</a>
-          <a href="#">TEAM</a>
+          <Link to="/" onClick={() => setMenuOpen(false)}>HOME</Link>
           <Link to="/about">ABOUT</Link>
-          <a href="#">LANDING</a>
+          {isAuthenticated ? (
+            <>
+              <Link to="/account" onClick={() => setMenuOpen(false)}>ACCOUNT</Link>
+              <button type="button" className="nav-auth-button" onClick={handleLogout}>LOGOUT</button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" onClick={() => setMenuOpen(false)}>LOGIN</Link>
+              <Link to="/signup" onClick={() => setMenuOpen(false)}>SIGNUP</Link>
+            </>
+          )}
         </div>
 
         <button
@@ -58,7 +74,7 @@ function Home() {
       {/* Hero Section */}
       <section className="hero-image reveal-left">
         <img
-          src="/images/pexels-benjaminlehman-11398216.jpg"
+          src={`${import.meta.env.BASE_URL}images/pexels-benjaminlehman-11398216.jpg`}
           alt="banner"
         />
       </section>
@@ -144,7 +160,7 @@ function Home() {
         <div className="img-container reveal-left">
 
           <div className="image">
-            <img src="/images/img.png" alt="Customer" />
+            <img src={`${import.meta.env.BASE_URL}images/img.png`} alt="Customer" />
           </div>
 
           <div className="texts">
@@ -178,7 +194,7 @@ function Home() {
       {/* Next Hero */}
       <div className="next-hero reveal-left">
 
-        <img src="/images/1796725307678.png" alt="Repair services" />
+        <img src={`${import.meta.env.BASE_URL}images/1796725307678.png`} alt="Repair services" />
 
         <div className="texts">
 
@@ -276,12 +292,12 @@ function Home() {
             <div className="logos">
 
               <img
-                src="/images/logos/IMG-20261208-WA0013.jpg"
+                src={`${import.meta.env.BASE_URL}images/logos/IMG-20261208-WA0013.jpg`}
                 alt="play store"
               />
 
               <img
-                src="/images/logos/IMG-20261208-WA0012.jpg"
+                src={`${import.meta.env.BASE_URL}images/logos/IMG-20261208-WA0012.jpg`}
                 alt="Apple"
               />
 
@@ -290,7 +306,7 @@ function Home() {
           </div>
 
           <img
-            src="/images/pexels-fernanda-da-silva-lopes-2055473628-29379902.jpg"
+            src={`${import.meta.env.BASE_URL}images/pexels-fernanda-da-silva-lopes-2055473628-29379902.jpg`}
             alt="Booking"
           />
 
@@ -323,7 +339,7 @@ function Home() {
         <div className="platforms reveal-left">
 
           <img
-            src="/images/logos/vecteezy_whatsapp-logo-png-whatsapp-logo-transparent-png-whatsapp_23986631.png"
+            src={`${import.meta.env.BASE_URL}images/logos/vecteezy_whatsapp-logo-png-whatsapp-logo-transparent-png-whatsapp_23986631.png`}
             alt="whatsapp"
           />
 
@@ -343,7 +359,7 @@ function Home() {
         <div className="platforms reveal-left" id="chatbox">
 
           <img
-            src="/images/logos/vecteezy_message-icon-conversation-message-notification_24481041.png"
+            src={`${import.meta.env.BASE_URL}images/logos/vecteezy_message-icon-conversation-message-notification_24481041.png`}
             alt="chat"
           />
 

@@ -1,8 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function About() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
     <>
@@ -52,6 +59,20 @@ function About() {
             CONTACT
           </Link>
 
+          {isAuthenticated ? (
+            <>
+              <Link to="/account" onClick={() => setMenuOpen(false)}>ACCOUNT</Link>
+              <button type="button" className="about-auth-button" onClick={handleLogout}>
+                LOGOUT
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" onClick={() => setMenuOpen(false)}>LOGIN</Link>
+              <Link to="/signup" onClick={() => setMenuOpen(false)}>SIGNUP</Link>
+            </>
+          )}
+
         </div>
 
       </div>
@@ -87,13 +108,13 @@ function About() {
   </div>
 
   <div className="about-info-image">
-    <img src="/images/handyman-about.png" alt="Handyman repairing a cabinet" />
+    <img src={`${import.meta.env.BASE_URL}images/handyman-about.png`} alt="Handyman repairing a cabinet" />
   </div>
 </section>
 <section className="about-services">
 
   <img
-    src="/images/services-banner.png"
+    src={`${import.meta.env.BASE_URL}images/services-banner.png`}
     alt="Handyman services including plumbing, electrical work, carpentry, painting and roofing"
     className="services-banner-image"
   />
@@ -112,7 +133,7 @@ function About() {
 
     {/* Experience image with React text */}
     <div className="company-experience">
-      <img src="/images/experience.jpg" alt="Company experience" />
+      <img src={`${import.meta.env.BASE_URL}images/experience.jpg`} alt="Company experience" />
 
       <div className="experience-content">
         <h2>OUR EXPERIENCE</h2>
@@ -122,19 +143,19 @@ function About() {
 
     {/* Small image below */}
     <div className="company-tools">
-      <img src="/images/tools.jpg" alt="Professional handyman tools" />
+      <img src={`${import.meta.env.BASE_URL}images/tools.jpg`} alt="Professional handyman tools" />
     </div>
 
   </div>
 
   {/* Centre employee image */}
   <div className="company-employee">
-    <img src="/images/employee.jpg" alt="Professional handyman employee" />
+    <img src={`${import.meta.env.BASE_URL}images/employee.jpg`} alt="Professional handyman employee" />
   </div>
 
   {/* Right quality section */}
   <div className="company-quality">
-    <img src="/images/quality.jpg" alt="Quality of work background" />
+    <img src={`${import.meta.env.BASE_URL}images/quality.jpg`} alt="Quality of work background" />
 
     <div className="quality-content">
       <h2>QUALITY OF WORK</h2>
@@ -216,7 +237,7 @@ function About() {
 
   <div className="gallery-image">
     <img
-      src="/images/handyman-gallery.png"
+      src={`${import.meta.env.BASE_URL}images/handyman-gallery.png`}
       alt="Handyman services, professional worker and repair tools"
     />
   </div>
@@ -247,7 +268,7 @@ function About() {
   {/* LEFT IMAGE */}
   <div className="about-feature-image">
     <img
-      src="/images/handyman-feature.png"
+      src={`${import.meta.env.BASE_URL}images/handyman-feature.png`}
       alt="Professional handyman at work"
     />
   </div>
@@ -280,7 +301,7 @@ function About() {
   {/* LEFT IMAGE */}
   <div className="expertise-image">
     <img
-      src="/images/handyman-expertise.png"
+      src={`${import.meta.env.BASE_URL}images/handyman-expertise.png`}
       alt="Handyman repairing an air conditioner"
     />
   </div>
