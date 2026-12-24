@@ -11,7 +11,7 @@ const { sendWelcomeEmail, sendPasswordResetEmail, verifySMTPConnection } = requi
 
 const app = express()
 connectionDB()
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 verifySMTPConnection()
     .then(() => console.log("SMTP connection successful!"))
@@ -20,31 +20,18 @@ verifySMTPConnection()
         console.error("SMTP connection failed:", errorDetail)
     });
 
+
 app.use(cors({
-    origin: (origin, callback) => {
-        let configuredFrontendOrigin = null
-        if(process.env.FRONTEND_URL) {
-            try {
-                configuredFrontendOrigin = new URL(process.env.FRONTEND_URL).origin
-            } catch {}
-        }
-
-        const allowedOrigins = [
-            configuredFrontendOrigin,
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:5174",
-            "http://127.0.0.1:5174"
-        ].filter(Boolean)
-
-        if(!origin || allowedOrigins.includes(origin)) {
-            callback(null, true)
-        } else {
-            callback(new Error("Origin not allowed by CORS"))
-        }
-    },
+    origin: [
+        "https://react-project-sepia-theta.vercel.app",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174"
+    ],
     credentials: true
 }))
+
 app.use(express.json({ limit: "10kb" }))
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
