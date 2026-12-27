@@ -7,18 +7,12 @@ const cors = require("cors")
 require("dotenv").config({ path: path.join(__dirname, ".env") })
 const connectionDB = require("./config/db")
 const User = require("./models/user")
-const { sendWelcomeEmail, sendPasswordResetEmail, verifySMTPConnection } = require("./config/mail")
-
+const { sendWelcomeEmail, sendPasswordResetEmail } = require("./config/mail")
 const app = express()
 connectionDB()
 const PORT = process.env.PORT || 5000;
 
-verifySMTPConnection()
-    .then(() => console.log("SMTP connection successful!"))
-    .catch((error) => {
-        const errorDetail = error.message || error.code || "Unknown SMTP error"
-        console.error("SMTP connection failed:", errorDetail)
-    });
+
 
 
 app.use(cors({
