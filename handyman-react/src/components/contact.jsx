@@ -110,12 +110,12 @@ function Contact() {
           message: `Thank you! Your enquiry (${data.enquiryId}) was sent successfully.`
         });
       } else {
-        setStatus({
-          type: "warning",
-          message: `Your enquiry (${data.enquiryId}) was saved successfully, but email delivery is currently unavailable.`
-        });
-      }
-      setForm(initialForm);
+  setStatus({
+    type: "warning",
+    message: `Your enquiry (${data.enquiryId}) was saved successfully, but email delivery is currently unavailable.`
+  });
+}
+      setForm(initialForm); 
       setErrors({});
     } catch (error) {
       setStatus({
