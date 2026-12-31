@@ -7,7 +7,13 @@ const cors = require("cors")
 require("dotenv").config({ path: path.join(__dirname, ".env") })
 const connectionDB = require("./config/db")
 const User = require("./models/user")
-const { sendWelcomeEmail, sendPasswordResetEmail } = require("./config/mail")
+const ContactEnquiry = require("./models/contactEnquiry")
+const {
+    sendWelcomeEmail,
+    sendPasswordResetEmail,
+    sendContactConfirmationEmail,
+    sendContactAdminEmail
+} = require("./config/mail")
 const app = express()
 connectionDB()
 const PORT = process.env.PORT || 5000;
@@ -374,6 +380,141 @@ app.post("/api/auth/reset-password", async (req, res) => {
     }
 })
 
+const sanitizeContactText = (value) => String(value)
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+
+app.post("/api/contact", async (req, res) => {
+    try {
+        const body = req.body && typeof req.body === "object" ? req.body : {}
+        const firstName = sanitizeContactText(body.firstName || "")
+        const lastName = sanitizeContactText(body.lastName || "")
+        const email = sanitizeContactText(body.email || "").toLowerCase()
+        const phone = sanitizeContactText(body.phone || "")
+        const service = sanitizeContactText(body.service || "")
+        const message = sanitizeContactText(body.message || "")
+
+        if (!firstName || !lastName || !email || !phone || !service || !message) {
+            return res.status(400).json({
+                success: false,
+                message: "All contact fields are required"
+            })
+        }
+
+        if (firstName.length > 50 || lastName.length > 50) {
+            return res.status(400).json({
+                success: false,
+                message: "Names must be 50 characters or fewer"
+            })
+        }
+
+        if (!emailPattern.test(email) || email.length > 254) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid email address"
+            })
+        }
+
+        const phoneDigits = phone.replace(/\D/g, "")
+        if (!/^[+]?[\d\s()-]{7,30}$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid phone number"
+            })
+        }
+
+        if (message.length < 10 || message.length > 2000) {
+            return res.status(400).json({
+                success: false,
+                message: "Message must be between 10 and 2000 characters"
+            })
+        }
+
+        const allowedServices = [
+            "Carpentry", "Flooring", "Painting", "Electrical", "Remodeling",
+            "Plumbing", "Cleaning", "Assembly", "Other"
+        ]
+        if (!allowedServices.includes(service)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid service selection"
+            })
+        }
+
+        const enquiryId = `HME-${crypto.randomBytes(6).toString("hex").toUpperCase()}`
+        const enquiry = await ContactEnquiry.create({
+            enquiryId,
+            firstName,
+            lastName,
+            email,
+            phone,
+            service,
+            message,
+            status: "new"
+        })
+
+        const submittedAt = enquiry.createdAt.toISOString()
+        let confirmationSent = false
+        let adminSent = false
+
+        try {
+            await sendContactConfirmationEmail({
+                recipientEmail: email,
+                recipientName: firstName,
+                service,
+                message,
+                enquiryId,
+                submittedAt
+            })
+            confirmationSent = true
+        } catch (emailError) {
+            console.error("Contact confirmation email failed:", emailError.message)
+        }
+
+        try {
+            await sendContactAdminEmail({
+                enquiryId,
+                firstName,
+                lastName,
+                email,
+                phone,
+                service,
+                message,
+                submittedAt
+            })
+            adminSent = true
+        } catch (emailError) {
+            console.error("Contact admin notification email failed:", emailError.message)
+        }
+
+        const emailSent = confirmationSent && adminSent
+        return res.status(201).json({
+            success: true,
+            emailSent,
+            confirmationEmailSent: confirmationSent,
+            adminEmailSent: adminSent,
+            enquiryId,
+            message: emailSent
+                ? "Enquiry saved and emails sent"
+                : "Enquiry saved successfully, but one or more emails could not be sent"
+        })
+    } catch (error) {
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid contact enquiry"
+            })
+        }
+
+        console.error("Contact enquiry failed:", error.message)
+        return res.status(500).json({
+            success: false,
+            message: "Contact enquiry could not be saved"
+        })
+    }
+})
 
 app.listen(PORT, ()=> {
     console.log("Express connected Successfully! " , PORT)

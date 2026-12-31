@@ -48,6 +48,7 @@ function Home() {
         <div className={`nav-links ${menuOpen ? "active" : ""}`} id="navLinks">
           <Link to="/" onClick={() => setMenuOpen(false)}>HOME</Link>
           <Link to="/about">ABOUT</Link>
+          <Link to="/contact" onClick={() => setMenuOpen(false)}>CONTACT US</Link>
           {isAuthenticated ? (
             <>
               <Link to="/account" onClick={() => setMenuOpen(false)}>ACCOUNT</Link>

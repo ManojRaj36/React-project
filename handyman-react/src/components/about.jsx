@@ -55,8 +55,8 @@ function About() {
             SERVICES
           </Link>
 
-          <Link to="/#contact" onClick={() => setMenuOpen(false)}>
-            CONTACT
+          <Link to="/contact" onClick={() => setMenuOpen(false)}>
+            CONTACT US
           </Link>
 
           {isAuthenticated ? (

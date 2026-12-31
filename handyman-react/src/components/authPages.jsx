@@ -24,6 +24,7 @@ function AuthLayout({ title, subtitle, children, page }) {
           <div>
             <Link to="/">Home</Link>
             <Link to="/about">About</Link>
+            <Link to="/contact">Contact Us</Link>
             {isAuthenticated ? (
               <>
                 <Link to="/account">{user?.name || "Account"}</Link>
