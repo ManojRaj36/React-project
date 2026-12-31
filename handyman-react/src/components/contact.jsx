@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../config/api";
@@ -51,43 +52,54 @@ function Contact() {
 
   const validate = () => {
     const nextErrors = {};
+
     if (!form.firstName.trim()) nextErrors.firstName = "First name is required";
     if (!form.lastName.trim()) nextErrors.lastName = "Last name is required";
+
     if (!form.email.trim()) {
       nextErrors.email = "Email address is required";
     } else if (!emailPattern.test(form.email.trim())) {
       nextErrors.email = "Enter a valid email address";
     }
+
     if (!form.phone.trim()) {
       nextErrors.phone = "Phone number is required";
     } else {
       const digits = form.phone.replace(/\D/g, "");
+
       if (!phonePattern.test(form.phone.trim()) || digits.length < 7 || digits.length > 15) {
         nextErrors.phone = "Enter a valid phone number";
       }
     }
+
     if (!form.service) nextErrors.service = "Please select a service";
+
     if (!form.message.trim()) {
       nextErrors.message = "Message is required";
     } else if (form.message.trim().length < 10) {
       nextErrors.message = "Message must be at least 10 characters";
     }
+
     return nextErrors;
   };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
+
     setForm((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: undefined }));
+
     if (status) setStatus(null);
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     if (loading) return;
 
     const nextErrors = validate();
     setErrors(nextErrors);
+
     if (Object.keys(nextErrors).length > 0) {
       setStatus({
         type: "error",
@@ -98,25 +110,21 @@ function Contact() {
 
     setLoading(true);
     setStatus(null);
+
     try {
       const data = await apiFetch("/api/contact", {
         method: "POST",
         body: JSON.stringify(form)
       });
 
-      if (data.emailSent) {
-        setStatus({
-          type: "success",
-          message: `Thank you! Your enquiry (${data.enquiryId}) was sent successfully.`
-        });
-      } else {
-  setStatus({
-    type: "warning",
-    message: `Your enquiry (${data.enquiryId}) was saved successfully, but email delivery is currently unavailable.`
-  });
-}
-      setForm(initialForm); 
+      setStatus({
+        type: "success",
+        message: `Thank you! Your enquiry (${data.enquiryId}) was submitted successfully. Our team will contact you soon.`
+      });
+
+      setForm(initialForm);
       setErrors({});
+
     } catch (error) {
       setStatus({
         type: "error",
@@ -134,6 +142,7 @@ function Contact() {
           <span className="contact-brand-icon">⌂</span>
           <span>Handyman <strong>Service</strong></span>
         </Link>
+
         <button
           type="button"
           className="contact-menu-toggle"
@@ -143,10 +152,12 @@ function Contact() {
         >
           <i className={`fa-solid ${menuOpen ? "fa-xmark" : "fa-bars"}`}></i>
         </button>
+
         <div id="contact-navigation" className={`contact-nav-links ${menuOpen ? "active" : ""}`}>
           <Link to="/" onClick={() => setMenuOpen(false)}>Home</Link>
           <Link to="/about" onClick={() => setMenuOpen(false)}>About</Link>
           <Link to="/contact" onClick={() => setMenuOpen(false)}>Contact Us</Link>
+
           {isAuthenticated ? (
             <>
               <Link to="/account" onClick={() => setMenuOpen(false)}>
@@ -168,6 +179,7 @@ function Contact() {
           <div className="contact-form-inner">
             <p className="contact-kicker">How can we help?</p>
             <h1 id="contact-form-heading">Let's Get in Touch</h1>
+
             <p className="contact-intro">
               Tell us what you need repaired or improved. Our team is ready to help.
             </p>
@@ -187,6 +199,7 @@ function Contact() {
                   />
                   {errors.firstName && <span id="firstName-error" className="contact-error">{errors.firstName}</span>}
                 </div>
+
                 <div className="contact-field">
                   <label htmlFor="lastName">Last Name</label>
                   <input
@@ -217,6 +230,7 @@ function Contact() {
                   />
                   {errors.email && <span id="email-error" className="contact-error">{errors.email}</span>}
                 </div>
+
                 <div className="contact-field">
                   <label htmlFor="phone">Phone Number</label>
                   <input
@@ -283,6 +297,7 @@ function Contact() {
           <div className="contact-info-inner">
             <p className="contact-kicker light">Get answers directly</p>
             <h2 id="contact-info-heading">Contact Us</h2>
+
             <p className="contact-company-intro">
               We provide dependable handyman services for repairs, maintenance, and home improvements.
             </p>
@@ -297,6 +312,7 @@ function Contact() {
                   </span>
                 </a>
               )}
+
               {companyEmail && (
                 <a className="contact-info-card" href={`mailto:${companyEmail}`}>
                   <span className="contact-info-icon"><i className="fa-solid fa-envelope"></i></span>
@@ -306,6 +322,7 @@ function Contact() {
                   </span>
                 </a>
               )}
+
               {companyAddress && (
                 <div className="contact-info-card">
                   <span className="contact-info-icon"><i className="fa-solid fa-location-dot"></i></span>
@@ -315,6 +332,7 @@ function Contact() {
                   </span>
                 </div>
               )}
+
               {!companyPhone && !companyEmail && !companyAddress && (
                 <div className="contact-info-card contact-info-unconfigured">
                   <span className="contact-info-icon"><i className="fa-solid fa-circle-info"></i></span>
